@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 备份文件（工具运行时生成在 Chrome 目录，不该进仓库）
+*.bak.*
+*.tmp-fix
+
+# 本地测试
+test_*.py
+!tests/test_*.py
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
