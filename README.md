@@ -187,3 +187,35 @@ ACL 没生效，可能被组策略或更高优先级规则覆盖。检查 `Get-A
 ## License
 
 MIT
+
+---
+
+## 附：ego lite（Citro Labs）也支持
+
+同目录下的 `glic_ego.py` 是专门给 **ego lite** 浏览器用的。
+
+ego lite 基于 Chromium 定制，内核里完整保留了 Glic（`Glic` 出现 843 次、
+`is_glic_eligible` / `chrome://glic/*` 全在），但发布版默认没开。
+
+```bash
+python glic_ego.py            # 体检
+python glic_ego.py apply      # 一键开启（所有 profile）
+python glic_ego.py shortcut   # 桌面「ego (Gemini)」
+```
+
+**两个浏览器的关键差异：**
+
+| | Chrome | ego lite |
+|---|---|---|
+| `variations_country` | 会被覆写回 `cn` | **本来就是 `us`，不会覆写** |
+| 需要锁文件 | ✅ 必须 | ❌ 不需要 |
+| 需要启动参数 | `--variations-override-country=us` | `--enable-features=Glic --variations-override-country=us` |
+| `chrome://flags` 有 glic 项 | ✅ | ❌ 没有（只能靠启动参数） |
+| 负面缓存 `previously_not_allowed` | ✅ 要清 | ✅ 要清 |
+| `countryid_at_install` | ✅ 要改 | ✅ 要改（16 个 profile 全是 17230） |
+
+**ego 的额外坑：** 它的 `enabled_labs_experiments` 会丢弃不认识的条目
+（写进 `glic@1` 后运行时直接清空），所以功能只能靠 `--enable-features=Glic` 提供。
+
+**未登录的 profile：** Glic 要求登录 Google 账号才给资格。脚本会把它标成
+`[跳过]`（而非 `[问题]`），登录后自动可用。
