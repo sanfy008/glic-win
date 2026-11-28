@@ -219,3 +219,28 @@ python glic_ego.py shortcut   # 桌面「ego (Gemini)」
 
 **未登录的 profile：** Glic 要求登录 Google 账号才给资格。脚本会把它标成
 `[跳过]`（而非 `[问题]`），登录后自动可用。
+
+### 实测结论：在 ego lite 上**无法**真正启用（2026-11-28 核实）
+
+配置改完看着很漂亮，但**侧边栏不会出现**。核实过程如下：
+
+| 探测 | 结果 | 含义 |
+|---|---|---|
+| `chrome://version` 命令行 | `--flag-switches-begin --flag-switches-end`（中间为空） | `--enable-features=Glic` **被丢弃**，feature 白名单不含 Glic |
+| `chrome://glic` / `-fre` / `-internals` | `ERR_INVALID_URL`（被重写成 `ego://glic-fre/`） | `chrome://` 被映射到 `ego://`，该 host 未注册 |
+| chrome.dll 里 `glic-internals` | **0 次** | 页面根本没编译进去 |
+| `browser_ui` target | 只有 `Omnibox Popup` | 工具栏没有 Glic 按钮 |
+| `chrome.glicPrivate` | `undefined` | 功能未暴露 |
+
+**根本原因**：Glic 的**数据结构**还在（`is_glic_eligible` / `previously_not_allowed` /
+`profile_enablement`），但**启用链路在编译期被裁掉了**。
+
+> 改配置 = 改了个空壳。这不是配置问题，改不回来。
+
+**ego 的真实内核：`Chrome/158.0.8127.89`**（比 Chrome Stable 157 还新），
+拿更新版 Chromium 裁的，只是把功能关了。
+
+**能做的**：`glic_ego.py` 仍可用于「诊断」，把 16 个 profile 的本地字段理干净。
+但不要指望它能让侧边栏出现。路径应为：日常用 Chrome（已验证可用）。
+
+> 想真正打通只能换内核或塞 `glic_extension` 组件，成本高且 ego 一更新就失效，不建议。
